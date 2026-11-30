@@ -161,7 +161,7 @@ function apri(id){
         <div class="riga"><div class="ico">🕒</div><div><small>Orario</small>${e.inizio?e.inizio+(e.fine?" – "+e.fine:""):"Da confermare"}</div></div>
         ${(e.luogo||e.indirizzo)?`<div class="riga"><div class="ico">📍</div><div><small>Luogo</small>${[e.luogo,e.indirizzo].filter(Boolean).join("<br>")}</div></div>`:""}
         <div class="btns">
-          ${e.form?`<a class="btn" href="${e.form}" target="_blank" rel="noopener">Conferma la tua presenza</a>`:""}
+          ${e.form?`<a class="btn" href="${e.form}" target="_blank" rel="noopener">Accedi al form per confermare la tua presenza</a>`:""}
           ${(e.indirizzo||e.mappa)?`<a class="btn" href="${mappa}" target="_blank" rel="noopener">Apri la mappa</a>`:""}
           <button class="btn sec" onclick="ics('${e.id}')">Aggiungi al calendario</button>
         </div>
