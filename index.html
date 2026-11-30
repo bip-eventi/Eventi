@@ -119,17 +119,18 @@
 
 <script>
 /* ===== DA MODIFICARE: un elemento per sede =====
+   form: link del modulo della sede (lascia "" se non c'è: il pulsante non appare)
    data: AAAA-MM-GG   inizio/fine: HH:MM (lascia "" se non è ancora noto) */
 const EVENTI = [
-  {id:"roma",    sede:"Roma",    tipo:"Festa",     data:"2027-01-13", inizio:"20:00", fine:"", luogo:"Party Foundation presso Eden Experience", indirizzo:"Piazzale dello Stadio Olimpico, 5 – Roma", note:"", viaggio:""},
-  {id:"napoli",  sede:"Napoli",  tipo:"Pranzo",    data:"2027-01-14", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", viaggio:""},
-  {id:"messina", sede:"Messina", tipo:"Aperitivo", data:"2027-01-20", inizio:"19:30", fine:"", luogo:"Marina del Nettuno", indirizzo:"", note:"", viaggio:""},
-  {id:"palermo", sede:"Palermo", tipo:"Pranzo",    data:"2027-01-21", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"",
+  {id:"roma",    sede:"Roma",    tipo:"Festa",     data:"2027-01-13", inizio:"20:00", fine:"", luogo:"Party Foundation presso Eden Experience", indirizzo:"Piazzale dello Stadio Olimpico, 5 – Roma", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFFIVzk5ODNHQ1YxTDFZSEhPWkdaSkZXVS4u", viaggio:""},
+  {id:"napoli",  sede:"Napoli",  tipo:"Pranzo",    data:"2027-01-14", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URDNYV1RaOU41MlRMT1I4Q0kxV09EODlSNS4u", viaggio:""},
+  {id:"messina", sede:"Messina", tipo:"Aperitivo", data:"2027-01-20", inizio:"19:30", fine:"", luogo:"Marina del Nettuno", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URUJWOEI3T1NOUEdPSk5VUzlHQ09HMlFPQi4u", viaggio:""},
+  {id:"palermo", sede:"Palermo", tipo:"Pranzo",    data:"2027-01-21", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMTdHVUk2NDQxVjRSQThQTlhKQTJTMkQ2US4u",
    viaggio:"Ultimo volo per Milano alle 22:40. L'aeroporto dista 40 minuti dalla sede."},
-  {id:"bari",    sede:"Bari",    tipo:"Pranzo",    data:"2027-01-22", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"",
+  {id:"bari",    sede:"Bari",    tipo:"Pranzo",    data:"2027-01-22", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFJYTFQwVzRHREYyUFNSMjlQV1VEMTFKVy4u",
    viaggio:"Volo per Milano alle 22:25 (unico diretto). L'aeroporto dista 20 minuti dalla sede."},
-  {id:"bologna", sede:"Bologna", tipo:"Aperitivo", data:"2027-01-26", inizio:"19:00", fine:"", luogo:"In ufficio", indirizzo:"", note:"", viaggio:""},
-  {id:"milano",  sede:"Milano",  tipo:"Festa",     data:"2027-01-27", inizio:"20:00", fine:"", luogo:"Party Foundation presso 55 Milano", indirizzo:"Via Piero della Francesca, 55 – Milano", note:"", viaggio:""}
+  {id:"bologna", sede:"Bologna", tipo:"Aperitivo", data:"2027-01-26", inizio:"19:00", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URFVTVk4xNVpYVUFTVTdHUzAxQVVCNkdYTS4u", viaggio:""},
+  {id:"milano",  sede:"Milano",  tipo:"Festa",     data:"2027-01-27", inizio:"20:00", fine:"", luogo:"Party Foundation presso 55 Milano", indirizzo:"Via Piero della Francesca, 55 – Milano", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UOFFSM0NaQkJBRU1CUVIySENaUjJFQkpYTS4u", viaggio:""}
 ];
 
 const $ = s => document.querySelector(s);
@@ -160,6 +161,7 @@ function apri(id){
         <div class="riga"><div class="ico">🕒</div><div><small>Orario</small>${e.inizio?e.inizio+(e.fine?" – "+e.fine:""):"Da confermare"}</div></div>
         ${(e.luogo||e.indirizzo)?`<div class="riga"><div class="ico">📍</div><div><small>Luogo</small>${[e.luogo,e.indirizzo].filter(Boolean).join("<br>")}</div></div>`:""}
         <div class="btns">
+          ${e.form?`<a class="btn" href="${e.form}" target="_blank" rel="noopener">Conferma la tua presenza</a>`:""}
           ${(e.indirizzo||e.mappa)?`<a class="btn" href="${mappa}" target="_blank" rel="noopener">Apri la mappa</a>`:""}
           <button class="btn sec" onclick="ics('${e.id}')">Aggiungi al calendario</button>
         </div>
