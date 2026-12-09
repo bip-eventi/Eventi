@@ -58,6 +58,7 @@
   .sede b{font-family:var(--display);font-size:20px;display:block}
   .sede span{display:block;margin-top:3px;font-size:14px;color:#6a4a3a}
   .freccia{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;color:var(--choc)}
+  .serie{display:block;font-family:var(--testo);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--oro);margin-bottom:4px}
   .tag{background:var(--choc);color:var(--oro);font-family:var(--display);font-weight:600;font-size:12px;
     padding:7px 11px;border-radius:999px;text-align:center;max-width:46%;line-height:1.25}
 
@@ -122,15 +123,13 @@
    form: link del modulo della sede (lascia "" se non c'è: il pulsante non appare)
    data: AAAA-MM-GG   inizio/fine: HH:MM (lascia "" se non è ancora noto) */
 const EVENTI = [
-  {id:"roma",    sede:"Roma",    tipo:"Festa",     data:"2027-01-13", inizio:"20:00", fine:"", luogo:"Party Foundation presso Eden Experience", indirizzo:"Piazzale dello Stadio Olimpico, 5 – Roma", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFFIVzk5ODNHQ1YxTDFZSEhPWkdaSkZXVS4u", viaggio:""},
-  {id:"napoli",  sede:"Napoli",  tipo:"Pranzo",    data:"2027-01-14", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URDNYV1RaOU41MlRMT1I4Q0kxV09EODlSNS4u", viaggio:""},
-  {id:"messina", sede:"Messina", tipo:"Aperitivo", data:"2027-01-20", inizio:"19:30", fine:"", luogo:"Marina del Nettuno", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URUJWOEI3T1NOUEdPSk5VUzlHQ09HMlFPQi4u", viaggio:""},
-  {id:"palermo", sede:"Palermo", tipo:"Pranzo",    data:"2027-01-21", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMTdHVUk2NDQxVjRSQThQTlhKQTJTMkQ2US4u",
-   viaggio:"Ultimo volo per Milano alle 22:40. L'aeroporto dista 40 minuti dalla sede."},
-  {id:"bari",    sede:"Bari",    tipo:"Pranzo",    data:"2027-01-22", inizio:"11:30", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFJYTFQwVzRHREYyUFNSMjlQV1VEMTFKVy4u",
-   viaggio:"Volo per Milano alle 22:25 (unico diretto). L'aeroporto dista 20 minuti dalla sede."},
-  {id:"bologna", sede:"Bologna", tipo:"Aperitivo", data:"2027-01-26", inizio:"19:00", fine:"", luogo:"In ufficio", indirizzo:"", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URFVTVk4xNVpYVUFTVTdHUzAxQVVCNkdYTS4u", viaggio:""},
-  {id:"milano",  sede:"Milano",  tipo:"Festa",     data:"2027-01-27", inizio:"20:00", fine:"", luogo:"Party Foundation presso 55 Milano", indirizzo:"Via Piero della Francesca, 55 – Milano", note:"", form:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UOFFSM0NaQkJBRU1CUVIySENaUjJFQkpYTS4u", viaggio:""}
+  {"id":"roma","sede":"Roma","serie":"Enterprise Party Foundation","tipo":"Festa aziendale","data":"2027-01-13","inizio":"20:00","luogo":"Eden Experience","indirizzo":"Piazzale dello Stadio Olimpico 5","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFFIVzk5ODNHQ1YxTDFZSEhPWkdaSkZXVS4u","viaggio":""},
+  {"id":"napoli","sede":"Napoli","serie":"Meet & Greet","tipo":"Pranzo","data":"2027-01-14","inizio":"13:00","luogo":"Gusto Marigliano","indirizzo":"Via Medina 12","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URDNYV1RaOU41MlRMT1I4Q0kxV09EODlSNS4u","viaggio":""},
+  {"id":"messina","sede":"Messina","serie":"Meet & Greet","tipo":"Aperitivo","data":"2027-01-20","inizio":"19:30","luogo":"ToroNero","indirizzo":"Via Giuseppe La Farina 185","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URUJWOEI3T1NOUEdPSk5VUzlHQ09HMlFPQi4u","viaggio":""},
+  {"id":"palermo","sede":"Palermo","serie":"Meet & Greet","tipo":"Pranzo con catering","data":"2027-01-21","inizio":"13:00","luogo":"Ufficio BIP","indirizzo":"Via Ammiraglio Gravina 2/A","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMTdHVUk2NDQxVjRSQThQTlhKQTJTMkQ2US4u","viaggio":"Ultimo volo per Milano alle 22:40. L'aeroporto dista 40 minuti dalla sede."},
+  {"id":"bari","sede":"Bari","serie":"Meet & Greet","tipo":"Pranzo","data":"2027-01-22","inizio":"13:00","luogo":"Eddycola Ristorante","indirizzo":"Corso Vittorio Emanuele II","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFJYTFQwVzRHREYyUFNSMjlQV1VEMTFKVy4u","viaggio":"Volo per Milano alle 22:25 (unico diretto). L'aeroporto dista 20 minuti dalla sede."},
+  {"id":"bologna","sede":"Bologna","serie":"Meet & Greet","tipo":"Aperitivo","data":"2027-01-26","inizio":"19:30","luogo":"La Taglieria","indirizzo":"Via delle Lame 108/A","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URFVTVk4xNVpYVUFTVTdHUzAxQVVCNkdYTS4u","viaggio":""},
+  {"id":"milano","sede":"Milano","serie":"Enterprise Party Foundation","tipo":"Festa aziendale","data":"2027-01-27","inizio":"20:00","luogo":"55 Club","indirizzo":"Via Piero della Francesca 55","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UOFFSM0NaQkJBRU1CUVIySENaUjJFQkpYTS4u","viaggio":""}
 ];
 
 const $ = s => document.querySelector(s);
@@ -151,14 +150,14 @@ function lista(){
 function apri(id){
   const e = EVENTI.find(x=>x.id===id); if(!e) return lista();
   $("#sub").textContent = "Sede di " + e.sede;
-  const mappa = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.mappa||[e.luogo,e.indirizzo].filter(Boolean).join(", "));
+  const mappa = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.mappa||[e.luogo,e.indirizzo,e.indirizzo?e.sede:""].filter(Boolean).join(", "));
   app.innerHTML = `
     <button class="back" onclick="lista()">‹ Cambia sede</button>
     <div class="dettaglio">
-      <h2>${e.tipo}</h2>
+      <h2>${e.serie?`<small class="serie">${e.serie}</small>`:""}${e.tipo}</h2>
       <div class="corpo">
         <div class="riga"><div class="ico">📅</div><div><small>Data</small>${cap(fmtData(e.data))}</div></div>
-        <div class="riga"><div class="ico">🕒</div><div><small>Orario</small>${e.inizio?e.inizio+(e.fine?" – "+e.fine:""):"Da confermare"}</div></div>
+        <div class="riga"><div class="ico">🕒</div><div><small>Orario</small>${e.inizio?e.inizio+(e.fine?" – "+e.fine:"")+(e.orarioNota?"*":""):"Da confermare"}</div></div>
         ${(e.luogo||e.indirizzo)?`<div class="riga"><div class="ico">📍</div><div><small>Luogo</small>${[e.luogo,e.indirizzo].filter(Boolean).join("<br>")}</div></div>`:""}
         <div class="btns">
           ${e.form?`<a class="btn" href="${e.form}" target="_blank" rel="noopener">Accedi al form per confermare la tua presenza</a>`:""}
@@ -166,6 +165,7 @@ function apri(id){
           <button class="btn sec" onclick="ics('${e.id}')">Aggiungi al calendario</button>
         </div>
         ${e.note?`<p class="note">${e.note}</p>`:""}
+        ${e.orarioNota?`<p class="note">* ${e.orarioNota}</p>`:""}
       </div>
     </div>`;
   try{history.replaceState(null,"","?sede="+id)}catch(_){}
