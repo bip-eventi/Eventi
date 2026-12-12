@@ -129,7 +129,7 @@ const EVENTI = [
   {"id":"palermo","sede":"Palermo","serie":"Meet & Greet","tipo":"Pranzo con catering","data":"2027-01-21","inizio":"13:00","luogo":"Ufficio BIP","indirizzo":"Via Ammiraglio Gravina 2/A","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMTdHVUk2NDQxVjRSQThQTlhKQTJTMkQ2US4u","viaggio":"Ultimo volo per Milano alle 22:40. L'aeroporto dista 40 minuti dalla sede."},
   {"id":"bari","sede":"Bari","serie":"Meet & Greet","tipo":"Pranzo","data":"2027-01-22","inizio":"13:00","luogo":"Eddycola Ristorante","indirizzo":"Corso Vittorio Emanuele II","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UMFJYTFQwVzRHREYyUFNSMjlQV1VEMTFKVy4u","viaggio":"Volo per Milano alle 22:25 (unico diretto). L'aeroporto dista 20 minuti dalla sede."},
   {"id":"bologna","sede":"Bologna","serie":"Meet & Greet","tipo":"Aperitivo","data":"2027-01-26","inizio":"19:30","luogo":"La Taglieria","indirizzo":"Via delle Lame 108/A","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5URFVTVk4xNVpYVUFTVTdHUzAxQVVCNkdYTS4u","viaggio":""},
-  {"id":"milano","sede":"Milano","serie":"Enterprise Party Foundation","tipo":"Festa aziendale","data":"2027-01-27","inizio":"20:00","luogo":"55 Club","indirizzo":"Via Piero della Francesca 55","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UOFFSM0NaQkJBRU1CUVIySENaUjJFQkpYTS4u","viaggio":""}
+  {"id":"milano","sede":"Milano","nome":"Milano - Mogliano Veneto - Padova","serie":"Enterprise Party Foundation","tipo":"Festa aziendale","data":"2027-01-27","inizio":"20:00","luogo":"55 Club","indirizzo":"Via Piero della Francesca 55","fine":"","orarioNota":"","note":"","form":"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=62MauwnrGkegBTewd5KltVB5IKCVBw1ApkzzkwPiZD5UOFFSM0NaQkJBRU1CUVIySENaUjJFQkpYTS4u","viaggio":""}
 ];
 
 const $ = s => document.querySelector(s);
@@ -139,17 +139,21 @@ const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
 
 function lista(){
   $("#sub").textContent = "Seleziona la tua sede di appartenenza per scoprire il tuo evento.";
-  app.innerHTML = EVENTI.map(e=>`
-    <button class="sede" onclick="apri('${e.id}')">
-      <div><b>${e.sede}</b><span>${cap(fmtData(e.data))}</span></div>
+  app.innerHTML = EVENTI.map(e0=>{
+    const e = e0.rimanda ? EVENTI.find(x=>x.id===e0.rimanda) : e0;
+    const riga = e0.rimanda ? "Evento a "+e.sede+" · "+cap(fmtData(e.data)) : cap(fmtData(e.data));
+    return `
+    <button class="sede" onclick="apri('${e0.id}')">
+      <div><b>${e0.nome||e0.sede}</b><span>${riga}</span></div>
       <div class="freccia">›</div>
-    </button>`).join("");
+    </button>`;}).join("");
   try{history.replaceState(null,"",location.pathname)}catch(_){}
 }
 
 function apri(id){
-  const e = EVENTI.find(x=>x.id===id); if(!e) return lista();
-  $("#sub").textContent = "Sede di " + e.sede;
+  const e0 = EVENTI.find(x=>x.id===id); if(!e0) return lista();
+  const e = e0.rimanda ? EVENTI.find(x=>x.id===e0.rimanda) : e0;
+  $("#sub").textContent = "Sede di " + (e0.nome||e0.sede) + (e0.rimanda ? " · evento a " + e.sede : "");
   const mappa = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.mappa||[e.luogo,e.indirizzo,e.indirizzo?e.sede:""].filter(Boolean).join(", "));
   app.innerHTML = `
     <button class="back" onclick="lista()">‹ Cambia sede</button>
@@ -177,7 +181,7 @@ function ics(id){
   const txt = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Evento//IT","BEGIN:VEVENT",
     "UID:"+id+"-"+e.data+"@evento","DTSTAMP:"+t(e.data,"00:00"),
     ...(e.inizio?["DTSTART:"+t(e.data,e.inizio),"DTEND:"+t(e.data,e.fine||e.inizio)]:["DTSTART;VALUE=DATE:"+e.data.replace(/-/g,"")]),
-    "SUMMARY:"+e.tipo+" - "+e.sede,"LOCATION:"+[e.luogo,e.indirizzo].filter(Boolean).join(", "),
+    "SUMMARY:"+e.tipo+" - "+(e.nome||e.sede),"LOCATION:"+[e.luogo,e.indirizzo].filter(Boolean).join(", "),
     "DESCRIPTION:"+(e.note||""),"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));
