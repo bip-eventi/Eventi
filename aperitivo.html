@@ -310,6 +310,9 @@ const roleOf=p=>(p&&p.role)||((AV.find(a=>a[0]===(p&&p.emoji))||[])[1])||'';
 let store=null,S=null,RP=[],RV=[],RS=[],P=[],V=[],curKey='',joinedFor='',qStart=0,roundSeen='',localVotes={},localShots={},localPlays={},cardUI=null,RPL=[],revealLock='';
 let me=null;try{me=JSON.parse(localStorage.getItem('apw_me'))}catch(e){}
 const saveMe=()=>{try{localStorage.setItem('apw_me',JSON.stringify(me))}catch(e){}};
+let keepId=null;
+function forgetMe(keep){if(SCREEN)return;keepId=keep&&me?me.id:null;me=null;try{localStorage.removeItem('apw_me')}catch(e){}joinedFor='';curKey='';cardUI=null;render()}
+window.__apwForget=forgetMe;
 const newId=()=>Math.random().toString(36).slice(2,10);
 let SCREEN=location.hash==='#schermo'||/[?&]schermo\b/.test(location.search);
 const scrId=(()=>{try{let v=localStorage.getItem('apw_scr');if(!v){v='s'+Math.random().toString(36).slice(2,10);localStorage.setItem('apw_scr',v)}return v}catch(e){return's'+Math.random().toString(36).slice(2,10)}})();
@@ -427,7 +430,7 @@ function p2pClient(code){
  netBadge('Mi collego al PC…');
  mkCrypto(code).then(c=>{C=c;
   M=mqConnect(async(t,m)=>{const x=await C.dec(m);if(!x)return;
-   if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'&&!x.reset?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k))}
+   if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'&&!x.reset?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k));if(x.reset&&window.__apwForget)window.__apwForget(false)}
    else if(x.t==='put'&&KS.includes(x.k)){if(x.k==='s')D.s=x.o;else D[x.k][x.id]=x.o;A.fire(x.k)}},
    up=>{if(up){netBadge(got?'':'Mi collego al PC…');const q=out.splice(0);q.forEach(o=>send(o));hello()}else netBadge('Ricollego al PC…')},
    ()=>[C.topic+'down',C.topic+'c/'+cid]);
@@ -586,7 +589,7 @@ function viewJoin(){
   document.getElementById('sk').onclick=()=>{skip=true;document.getElementById('sk').textContent='Ok, resti un mistero ✓';upd()};
   sf.onchange=()=>{const f=sf.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=112;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,112,112);photo=c.toDataURL('image/jpeg',0.6);URL.revokeObjectURL(url);pv.innerHTML='<img class="ph" style="width:100px;height:100px" src="'+photo+'">';document.getElementById('sb').textContent='Rifai il selfie';upd()};im.onerror=()=>{pv.textContent='😬'};im.src=url};
   document.querySelectorAll('#em button').forEach(b=>b.onclick=()=>{emo=b.dataset.e;document.querySelectorAll('#em button').forEach(x=>x.classList.toggle('sel',x===b))});
-  go.onclick=()=>{if(!name)return;me={id:newId(),name,emoji:emo,role:roleOf({emoji:emo}),photo};saveMe();curKey='';sync()};
+  go.onclick=()=>{if(!name)return;me={id:keepId||newId(),name,emoji:emo,role:roleOf({emoji:emo}),photo};keepId=null;saveMe();if(S&&store&&S.phase==='lobby'){joinedFor=S.gameId;store.setPlayer(me.id,{id:me.id,name:me.name,emoji:me.emoji,role:roleOf(me),conf:me.conf||'',photo:me.photo||'',gameId:S.gameId})}curKey='';sync()};
  });
 }
 function viewNoRoom(){
@@ -598,17 +601,18 @@ function viewNoRoom(){
 }
 function viewLobby(){
  const host=isHost();
- view('lobby|'+S.gameId+'|'+host+'|'+P.map(p=>p.id+(p.conf?'*':'')).join(),`<div class="screen"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1>Mamma Officina: la sala è aperta</h1>
+ view('lobby|'+S.gameId+'|'+host+'|'+P.map(p=>p.id+p.name+p.emoji+(p.conf?'*':'')+(p.photo?p.photo.length:'')).join(),`<div class="screen"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1>Mamma Officina: la sala è aperta</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>Servono almeno 2 persone</small></span></div>
  <div class="chips">${P.map(p=>`<span class="chip ${p.id===me.id?'me':''}">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
  <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e una sfida selfie con la fotocamera. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo.<br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
  <div class="rule"><b>Confessione anonima (facoltativa, consigliata)</b><br>Scrivi un tuo vizio da ufficio. Gli altri dovranno indovinare chi sei. Nessun obbligo, ma è il momento migliore per rompere il ghiaccio. Pronte: <b>${P.filter(p=>p.conf).length}</b></div>
  <input type="text" id="cf" maxlength="80" placeholder="Es. Dico «ricevuto» senza aver letto" value="${E(me.conf||'')}" autocomplete="off">
  <button class="btn alt" id="cs">${me.conf?'✓ Salvata. Aggiorna':'Salva la confessione'}</button>
+ <button class="link" id="chgMe">Cambia nome o selfie</button>
  <div style="flex:1"></div>
  ${host?`<button class="btn" id="st" ${P.length<2?'disabled':''}>Inizia il gioco 🚀</button>`:`<p class="done">Aspetta: il conduttore farà partire il gioco.</p><button class="link" id="tk">Prendi tu il comando</button>`}
  </div>`,()=>{
-  const s=document.getElementById('st');if(s)s.onclick=startGame;
+  const s=document.getElementById('st');if(s)s.onclick=startGame;document.getElementById('chgMe').onclick=()=>forgetMe(true);
   document.getElementById('cs').onclick=()=>{const v=document.getElementById('cf').value.trim().slice(0,80);me.conf=v;saveMe();store.setPlayer(me.id,{id:me.id,name:me.name,emoji:me.emoji,role:roleOf(me),conf:v,photo:me.photo||'',gameId:S.gameId});document.getElementById('cs').textContent=v?'✓ Salvata. Aggiorna':'Salva la confessione'};
   const t=document.getElementById('tk');if(t)t.onclick=()=>store.setState({...S,hostId:me.id});
  });
@@ -641,7 +645,7 @@ function takeCmd(){store.setState({...S,hostId:myId()})}
 function goFull(){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function scrLobby(){
  const host=isHost(),cf=P.filter(p=>p.conf).length;
- view('S-l|'+(S?S.gameId+S.phase:'none')+'|'+host+'|'+P.map(p=>p.id+(p.conf?'*':'')+(p.photo?'f':'')).join(),`<div class="scr sl">
+ view('S-l|'+(S?S.gameId+S.phase:'none')+'|'+host+'|'+P.map(p=>p.id+p.name+p.emoji+(p.conf?'*':'')+(p.photo?p.photo.length:'')).join(),`<div class="scr sl">
  <div class="qrbox"><div class="qr">${qrSvg(joinUrl(store.code))||'<p>QR non disponibile: apri questo indirizzo</p>'}</div><div class="qrt">Inquadra e gioca</div><div class="qru">${E(joinUrl(store.code).replace(/^https?:\/\//,''))}</div></div>
  <div class="sq"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1 class="sh1">${S?'La sala è aperta':'Tra poco si gioca'}</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>${S?'Confessioni pronte: '+cf:'Apri la sala per far entrare i colleghi'}</small></span></div>
