@@ -599,14 +599,14 @@ function viewNoRoom(){
 function viewLobby(){
  const host=isHost();
  view('lobby|'+S.gameId+'|'+host+'|'+P.map(p=>p.id+(p.conf?'*':'')).join(),`<div class="screen"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1>Mamma Officina: la sala è aperta</h1>
- <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>Servono almeno 3 persone</small></span></div>
+ <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>Servono almeno 2 persone</small></span></div>
  <div class="chips">${P.map(p=>`<span class="chip ${p.id===me.id?'me':''}">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
  <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e una sfida selfie con la fotocamera. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo.<br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
  <div class="rule"><b>Confessione anonima (facoltativa, consigliata)</b><br>Scrivi un tuo vizio da ufficio. Gli altri dovranno indovinare chi sei. Nessun obbligo, ma è il momento migliore per rompere il ghiaccio. Pronte: <b>${P.filter(p=>p.conf).length}</b></div>
  <input type="text" id="cf" maxlength="80" placeholder="Es. Dico «ricevuto» senza aver letto" value="${E(me.conf||'')}" autocomplete="off">
  <button class="btn alt" id="cs">${me.conf?'✓ Salvata. Aggiorna':'Salva la confessione'}</button>
  <div style="flex:1"></div>
- ${host?`<button class="btn" id="st" ${P.length<3?'disabled':''}>Inizia il gioco 🚀</button>`:`<p class="done">Aspetta: il conduttore farà partire il gioco.</p><button class="link" id="tk">Prendi tu il comando</button>`}
+ ${host?`<button class="btn" id="st" ${P.length<2?'disabled':''}>Inizia il gioco 🚀</button>`:`<p class="done">Aspetta: il conduttore farà partire il gioco.</p><button class="link" id="tk">Prendi tu il comando</button>`}
  </div>`,()=>{
   const s=document.getElementById('st');if(s)s.onclick=startGame;
   document.getElementById('cs').onclick=()=>{const v=document.getElementById('cf').value.trim().slice(0,80);me.conf=v;saveMe();store.setPlayer(me.id,{id:me.id,name:me.name,emoji:me.emoji,role:roleOf(me),conf:v,photo:me.photo||'',gameId:S.gameId});document.getElementById('cs').textContent=v?'✓ Salvata. Aggiorna':'Salva la confessione'};
@@ -646,7 +646,7 @@ function scrLobby(){
  <div class="sq"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1 class="sh1">${S?'La sala è aperta':'Tra poco si gioca'}</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>${S?'Confessioni pronte: '+cf:'Apri la sala per far entrare i colleghi'}</small></span></div>
  <div class="chips bigc">${P.map(p=>`<span class="chip">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
- <div class="ctl">${!S?'<button class="btn" id="sOpen">Apri la sala</button>':host?`<button class="btn" id="sStart" ${P.length<3?'disabled':''}>Inizia il gioco 🚀</button><small>${P.length<3?'Servono almeno 3 giocatori':'oppure premi spazio'}</small>`:'<button class="btn" id="sTake">Conduci da questo schermo</button>'}<button class="btn alt" id="sFs">⛶ Schermo intero</button>${S&&host?'<button class="btn alt" id="sReset">↺ Ricomincia da zero</button>':''}</div>
+ <div class="ctl">${!S?'<button class="btn" id="sOpen">Apri la sala</button>':host?`<button class="btn" id="sStart" ${P.length<2?'disabled':''}>Inizia il gioco 🚀</button><small>${P.length<2?'Servono almeno 2 giocatori':'oppure premi spazio'}</small>`:'<button class="btn" id="sTake">Conduci da questo schermo</button>'}<button class="btn alt" id="sFs">⛶ Schermo intero</button>${S&&host?'<button class="btn alt" id="sReset">↺ Ricomincia da zero</button>':''}</div>
  <button class="link" id="sExit" style="align-self:flex-start">Esci dalla modalità schermo</button></div></div>`,()=>{
   bindC('sOpen',newGame);bindC('sStart',startGame);bindC('sTake',takeCmd);bindC('sFs',goFull);bindC('sReset',e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sicuro? Tocca di nuovo per cancellare tutto';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='↺ Ricomincia da zero';b.classList.remove('warn')}},4000);return}if(store.reset)store.reset();curKey='';newGame()});bindC('sExit',()=>{location.href=location.pathname});
  });
