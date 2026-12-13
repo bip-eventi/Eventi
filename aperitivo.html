@@ -200,6 +200,7 @@ body.bigscr #app{max-width:none}
 .scr .pill{font-size:clamp(13px,1.2vw,20px);padding:8px 16px}
 .scr #tsec{font-size:clamp(15px,1.6vw,28px);min-width:3ch}
 .scr .timer{height:14px}
+.ctl .btn.warn{background:#ff4d4d;color:#fff}
 .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .ctl .btn{width:auto;padding:16px 30px;font-size:clamp(16px,1.4vw,22px)}
 .ctl small{opacity:.75;font-size:14px}
@@ -415,7 +416,7 @@ function p2pHost(){
    A.fire(x.k);put(x.k,x.id,x.o)},
    up=>{netBadge(up?'':'Ricollego la sala…');if(up)flush()},()=>[C.topic+'up']);
  }).catch(()=>netBadge('Questo browser non supporta la sala'));
- return Object.assign(A.api,{host:true,code});
+ return Object.assign(A.api,{host:true,code,reset(){D.s=null;D.p={};D.v={};D.h={};D.l={};KS.forEach(k=>A.fire(k));send(C?C.topic+'down':'down',{t:'all',reset:1,d:D});try{localStorage.removeItem('apw_host2')}catch(e){}}});
 }
 function p2pClient(code){
  const L={s:[],p:[],v:[],h:[],l:[]},D=mkMaps(),cid=Math.random().toString(36).slice(2,12);
@@ -426,7 +427,7 @@ function p2pClient(code){
  netBadge('Mi collego al PC…');
  mkCrypto(code).then(c=>{C=c;
   M=mqConnect(async(t,m)=>{const x=await C.dec(m);if(!x)return;
-   if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k))}
+   if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'&&!x.reset?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k))}
    else if(x.t==='put'&&KS.includes(x.k)){if(x.k==='s')D.s=x.o;else D[x.k][x.id]=x.o;A.fire(x.k)}},
    up=>{if(up){netBadge(got?'':'Mi collego al PC…');const q=out.splice(0);q.forEach(o=>send(o));hello()}else netBadge('Ricollego al PC…')},
    ()=>[C.topic+'down',C.topic+'c/'+cid]);
@@ -600,7 +601,7 @@ function viewLobby(){
  view('lobby|'+S.gameId+'|'+host+'|'+P.map(p=>p.id+(p.conf?'*':'')).join(),`<div class="screen"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1>Mamma Officina: la sala è aperta</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>Servono almeno 3 persone</small></span></div>
  <div class="chips">${P.map(p=>`<span class="chip ${p.id===me.id?'me':''}">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
- <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e una sfida selfie con la fotocamera. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo. <b>Chi arriva ultimo offre il prossimo giro 🍹</b><br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
+ <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e una sfida selfie con la fotocamera. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo.<br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
  <div class="rule"><b>Confessione anonima (facoltativa, consigliata)</b><br>Scrivi un tuo vizio da ufficio. Gli altri dovranno indovinare chi sei. Nessun obbligo, ma è il momento migliore per rompere il ghiaccio. Pronte: <b>${P.filter(p=>p.conf).length}</b></div>
  <input type="text" id="cf" maxlength="80" placeholder="Es. Dico «ricevuto» senza aver letto" value="${E(me.conf||'')}" autocomplete="off">
  <button class="btn alt" id="cs">${me.conf?'✓ Salvata. Aggiorna':'Salva la confessione'}</button>
@@ -645,9 +646,9 @@ function scrLobby(){
  <div class="sq"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1 class="sh1">${S?'La sala è aperta':'Tra poco si gioca'}</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>${S?'Confessioni pronte: '+cf:'Apri la sala per far entrare i colleghi'}</small></span></div>
  <div class="chips bigc">${P.map(p=>`<span class="chip">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
- <div class="ctl">${!S?'<button class="btn" id="sOpen">Apri la sala</button>':host?`<button class="btn" id="sStart" ${P.length<3?'disabled':''}>Inizia il gioco 🚀</button><small>${P.length<3?'Servono almeno 3 giocatori':'oppure premi spazio'}</small>`:'<button class="btn" id="sTake">Conduci da questo schermo</button>'}<button class="btn alt" id="sFs">⛶ Schermo intero</button></div>
+ <div class="ctl">${!S?'<button class="btn" id="sOpen">Apri la sala</button>':host?`<button class="btn" id="sStart" ${P.length<3?'disabled':''}>Inizia il gioco 🚀</button><small>${P.length<3?'Servono almeno 3 giocatori':'oppure premi spazio'}</small>`:'<button class="btn" id="sTake">Conduci da questo schermo</button>'}<button class="btn alt" id="sFs">⛶ Schermo intero</button>${S&&host?'<button class="btn alt" id="sReset">↺ Ricomincia da zero</button>':''}</div>
  <button class="link" id="sExit" style="align-self:flex-start">Esci dalla modalità schermo</button></div></div>`,()=>{
-  bindC('sOpen',newGame);bindC('sStart',startGame);bindC('sTake',takeCmd);bindC('sFs',goFull);bindC('sExit',()=>{location.href=location.pathname});
+  bindC('sOpen',newGame);bindC('sStart',startGame);bindC('sTake',takeCmd);bindC('sFs',goFull);bindC('sReset',e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sicuro? Tocca di nuovo per cancellare tutto';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='↺ Ricomincia da zero';b.classList.remove('warn')}},4000);return}if(store.reset)store.reset();curKey='';newGame()});bindC('sExit',()=>{location.href=location.pathname});
  });
 }
 function forceNext(){const q=getQ(S.order[S.round]);revealLock=S.gameId+':'+S.round;if(q.type==='sh')store.setState({...S,round:S.round+1});else store.setState({...S,phase:'reveal'})}
@@ -702,7 +703,7 @@ function scrFinal(){
  <h1 class="sh1">${rl[0]?E(rl[0].name)+' vince la serata!':'Fine partita'}</h1>
  <div class="pod">${pod}</div>
  ${aw.length?`<div class="awg">${aw.map(a=>`<div><b>${a[0]}</b>${A(a[1])} ${E(a[1].name)}<br><small class="mut">${a[2]}</small></div>`).join('')}</div>`:''}
- ${last&&rl.length>3?`<div class="res sab sban">🍹 Ultimo posto: ${A(last)} <b>${E(last.name)}</b>. Il prossimo giro tocca a te!</div>`:''}
+ 
  <div class="ctl">${host?'<button class="btn" id="sNew">Nuova partita</button>':'<button class="btn" id="sTake">Conduci da questo schermo</button>'}</div></div>`,()=>{
   boom({particleCount:220,spread:110});setTimeout(()=>boom({particleCount:150,spread:120,origin:{x:.2,y:.6}}),600);setTimeout(()=>boom({particleCount:150,spread:120,origin:{x:.8,y:.6}}),1100);sfx('win');
   bindC('sNew',newGame);bindC('sTake',takeCmd);
@@ -822,7 +823,7 @@ function buildSlides(){
  const medal=rank===1?'🏆':rank===2?'🥈':rank===3?'🥉':'🎧';
  const sl=[];
  sl.push({bg:'linear-gradient(160deg,#1ed760,#0b7a6b 55%,#4c1d95)',h:`<div class="kick">Mamma Officina · Aperitivo Wrapped</div><div class="emoBig">${A(me,110)}</div><div class="big">${E(me.name)}</div><div class="kick">${E(roleOf(me))}</div><div class="sub">Una decina di domande. Zero filtri. Ecco come ti vede il gruppo.</div>`});
- sl.push({win:rank===1,bg:'linear-gradient(160deg,#ff4ecd,#ff8a00)',h:`<div class="kick">Il tuo punteggio</div><div class="big">${tot[me.id]||0}</div><div class="mid">punti ${medal}</div><div class="sub">${rank}° posto su ${n}${rank===1?'. Hai vinto. Il bonus è tuo (non è vero).':rank===n&&n>2?'. Ultimo. Il prossimo giro lo offri tu 🍹':rank<=3?'. Podio! Ma senza champagne.':'. Né eroe né pirata: un classico middle management.'}</div>`});
+ sl.push({win:rank===1,bg:'linear-gradient(160deg,#ff4ecd,#ff8a00)',h:`<div class="kick">Il tuo punteggio</div><div class="big">${tot[me.id]||0}</div><div class="mid">punti ${medal}</div><div class="sub">${rank}° posto su ${n}${rank===1?'. Hai vinto. Il bonus è tuo (non è vero).':rank===n&&n>2?'. Ultimo. Ma l\'importante è partecipare (dicono).':rank<=3?'. Podio! Ma senza champagne.':'. Né eroe né pirata: un classico middle management.'}</div>`});
  sl.push({bg:'linear-gradient(160deg,#38bdf8,#6d28d9)',h:`<div class="kick">Sintonia col gruppo</div><div class="big">${pct}%</div><div class="sub">delle volte hai risposto come la maggioranza (${my.ali} su ${my.ans}).</div>`});
  const nmz=a=>a.map(id=>E((pById(id)||{}).name||'?')).join(', ');
  if((my.stabbed||[]).length||(my.stabbedBy||[]).length||my.dbl)sl.push({bg:'linear-gradient(160deg,#7f1d1d,#111827)',h:`<div class="kick">Carte sabotaggio</div><div class="mid">${(my.stabbed||[]).length?'Hai pugnalato '+nmz(my.stabbed)+' 🗡️':'Nessuna pugnalata: troppo buono per fare il partner'}</div><div class="sub">${(my.stabbedBy||[]).length?'Ti ha pugnalato: '+nmz(my.stabbedBy)+'. Diffida di chi ti saluta troppo cordialmente.':'Nessuno ti ha pugnalato. Per ora.'}${my.dbl?' La Doppia Posta ti ha fruttato +'+my.dbl+' punti.':''}</div>`});
