@@ -25,6 +25,14 @@ h1,h2,.big,.mid,.q,.in2,.cnt b,.pts,#tsec,.lb .sc,.lbS .sc{font-family:'Unbounde
 .t-p{--fld:#ff6b3d;--ink:#121212;--acc:#ff6b3d}
 .t-c{--fld:#3d5afe;--ink:#fff;--acc:#9fb0ff}
 .t-s{--fld:#ff5fa2;--ink:#121212;--acc:#ff5fa2}
+.t-w{--fld:#ffd400;--ink:#121212;--acc:#ffd400}
+textarea{width:100%;border-radius:16px;border:2px solid #121212;background:#fff;color:#121212;padding:14px;font:600 18px/1.3 'DM Sans',system-ui,sans-serif;resize:none}
+.wlist{display:grid;gap:8px}
+.wlist div{background:var(--card);border-radius:14px;padding:12px 14px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.wlist small{color:var(--mut);font-weight:700}
+.swlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.swlist div{background:#121212;color:#fff;border-radius:20px;padding:clamp(14px,1.6vw,24px);font:700 clamp(18px,2vw,32px)/1.25 'DM Sans',system-ui,sans-serif}
+.srv .wlist div{font-size:clamp(15px,1.5vw,24px)}
 .fld{background:var(--fld);color:var(--ink);--deco:rgba(0,0,0,.09);--deco2:rgba(0,0,0,.09)}
 .t-c.fld{--deco:rgba(255,255,255,.1);--deco2:rgba(255,255,255,.1)}
 .logo{font-weight:800;font-size:14px;color:var(--acc)}
@@ -290,19 +298,32 @@ const PQ=[
 ['p11','Arriva un tool «che cambierà tutto». Il gruppo…',['Lo installa e basta','Aspetta che lo provi un altro','Fa un workshop sul tool','Torna a Excel']],
 ['p12','Arriva il bonus. Cosa pensa il gruppo?',['Pochi','Ne merito di più','Lo investo','Lo spendo in aperitivi']],
 ['p13','Chi comanda davvero in azienda?',['I partner','Il calendario','Il cliente','L\'assistente']]
+,
+['p14','È martedì e la metro rossa non funziona. Il gruppo…',['Smart working improvvisato','Taxi a nota spese','Arriva alle 11 con la scusa pronta','Cammina maledicendo il comune']],
+['p15','Sono le 13:00 e Thomas sta ancora spiegando le regole del monthly. Il gruppo…',['Annuisce con occhi vuoti','Pensa solo al pranzo','Alza la mano per «una domanda veloce»','Si finge in muto per la connessione']],
+['p16','È il giorno della consegna degli obiettivi. Il gruppo…',['Li scrive alle 23 del giorno prima','Copia quelli dell\'anno scorso','Li scrive vaghi: nessuno li controllerà','Chiede un workshop per definirli']],
+['p17','Quarto colloquio per lo stesso candidato. Il gruppo pensa…',['Assumiamolo per sfinimento','Serve un quinto colloquio col partner','È bravo: faccio un\'altra domanda','Chissà se lui ci vuole ancora']],
+['p18','Il team litiga su tutto e serve un facilitatore. Cosa fa il gruppo?',['Chiama sempre lo stesso facilitatore','Compra una risma di post-it','Giro del tavolo: «una parola a testa»','Rimanda tutto a dopo le feste']],
+['p19','In call non stai capendo niente. Il gruppo…',['Annuisce con convinzione','Dice «mi allineo offline»','Scrive in chat «bel punto!»','Spegne la camera «per la banda»']],
+['p20','Cena di Natale aziendale: chi è il gruppo?',['Quello che canta al karaoke','Quello che parla solo di lavoro','Quello che sparisce dopo il dolce','Quello che fa il discorso non richiesto']],
+['p21','Secret Santa in ufficio. Cosa regala il gruppo?',['Una candela (di nuovo)','Un libro di management mai letto','Una tazza «Best Consultant»','Un voucher per un workshop']],
+['p22','Il cliente scrive «auguri!» e subito dopo «una piccola cosa per il 24». Il gruppo…',['Risponde «certo, nessun problema»','Cambia la foto profilo con una renna','Manda la fattura insieme agli auguri','Si mette in ferie da stasera']]
 ].map(a=>({id:a[0],type:'p',q:a[1],o:a[2]}));
 const ALLQ={};[...VQ,...PQ].forEach(x=>ALLQ[x.id]=x);
-function getQ(id,list){if(id&&id.startsWith('shoot:')){const i=+id.slice(6);return{id,type:'sh',key:id.slice(6),q:SHOTP[i]}}
+const PQO=PQ.slice(0,13).map(x=>x.id),PQN=PQ.slice(13).map(x=>x.id);
+const WRITEP=['Ti scrivono: «C\'è una possibilità di sales sul cliente. Ci sei per una call alle 8?» Scrivi la tua risposta.','Sono le 13:00 e Thomas sta ancora spiegando le regole del monthly. Scrivi il pensiero che hai in testa.','In call ti chiedono «tu cosa ne pensi?» e non hai sentito niente. Scrivi la tua risposta.','Venerdì, 18:01. Il cliente scrive «piccola modifica». Scrivi la risposta vera (quella che non invierai).','Quarto colloquio col nuovo assunto: «Dove ti vedi fra cinque anni?» Scrivi la risposta più sincera.','Inventa il titolo del tuo prossimo workshop di design thinking. Più assurdo, meglio è.','Completa: «Un buon facilitatore è uno che…»','Scrivi il biglietto di auguri più cinico (ma elegante) per il tuo cliente.'];
+function getQ(id,list){if(id&&id.startsWith('write:')){const i=+id.slice(6);return{id,type:'wr',key:'w'+i,q:WRITEP[i]}}
+if(id&&id.startsWith('writevote:')){const i=+id.slice(10);return{id,type:'wv',key:'w'+i,q:WRITEP[i],t:'La Penna Più Velenosa'}}if(id&&id.startsWith('shoot:')){const i=+id.slice(6);return{id,type:'sh',key:id.slice(6),q:SHOTP[i]}}
 if(id&&id.startsWith('shotvote:')){const i=+id.slice(9);return{id,type:'sv',key:id.slice(9),q:'Vota la posa migliore. '+SHOTP[i],t:'Faccia da Oscar'}}
 if(id&&id[0]==='c'&&id[1]===':'){const a=id.slice(2),p=(list||P).find(x=>x.id===a);return{id,type:'c',author:a,q:'Chi ha scritto questa confessione?',text:p&&p.conf?p.conf:'(confessione sparita nel nulla)'}}return ALLQ[id]}
-const SHOTP=['Fai la faccia di chi legge «urgente» dal cliente alle 18:01','Fai la posa del partner che ha appena chiuso la trattativa','Fai la faccia del consulente al terzo workshop di fila coi post-it','Fai la faccia di chi scopre che la riunione dura altre due ore','Fai la posa da foto ufficiale del Managing Partner','Fai la faccia di quando il cliente dice «è solo una piccola modifica»'];
-const PATTERN='VPVPVPVPVP';
+const SHOTP=['Venerdì, 18:30. Arrivano i consuntivi da chiudere. Fai la tua reazione.','Sei in call e non stai capendo niente. Fai la tua espressione.','È il quarto colloquio per lo stesso candidato. Fai la tua faccia.','È martedì e la metro rossa non funziona. Fai la faccia in banchina.','Fai la faccia di chi legge «urgente» dal cliente alle 18:01','Fai la posa del partner che ha appena chiuso la trattativa','Fai la faccia del consulente al terzo workshop di fila coi post-it','Fai la faccia di chi scopre che la riunione dura altre due ore','Fai la posa da foto ufficiale del Managing Partner','Fai la faccia di quando il cliente dice «è solo una piccola modifica»','Hai scartato il regalo del Secret Santa: è una candela. Per la terza volta.','Il partner dice «facciamo un brainstorming» alle 17:55. Fai la tua faccia.'];
+const PATTERN='VPVPPVPV';
 function rng(seed){let h=1779033703;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function buildOrder(gid){const r=rng(gid);const v=shuffle(VQ.map(x=>x.id),r),p=shuffle(PQ.map(x=>x.id),r);return[...PATTERN].map(c=>c==='V'?v.shift():p.shift())}
+function buildOrder(gid){const r=rng(gid);const v=shuffle(VQ.map(x=>x.id),r),np=[...PATTERN].filter(c=>c==='P').length,k=Math.max(1,np-1),pn=shuffle(PQN,r),po=shuffle(PQO,r),p=shuffle([...pn.slice(0,k),...po.slice(0,np-k)],r);return[...PATTERN].map(c=>c==='V'?v.shift():p.shift())}
 
 /* ---------- STATO ---------- */
-const AV=[['🧙','Il Mago del Gantt'],['🥷','Il Ninja delle Slide'],['🦸','Il Super Partner'],['🧛','Il Vampiro delle Riunioni'],['🤖','Il Robot dei KPI'],['👽','L\'Alieno del Design Thinking'],['🧞','Il Genio dei Post-it'],['🕵️','L\'Investigatore del Budget'],['🧟','Lo Zombie del Lunedì'],['🎩','Il Dottor Dipende'],['🦹','Il Cattivo delle Change Request'],['🧑‍🚀','L\'Astronauta della Roadmap']];
+const AV=[['🎅','Il Babbo Natale delle Change Request'],['🤶','La Mamma Natale del PMO'],['🧝','L\'Elfo dei Post-it'],['🦌','La Renna del Backlog'],['⛄','Il Pupazzo di Neve dello Scope'],['🎄','L\'Albero di Natale delle Slide'],['🎁','Il Pacco Regalo del Pivot'],['🌟','La Stella Cometa della Roadmap'],['🔔','La Campanella delle Deadline'],['🍪','Il Biscotto dell\'Empatia'],['🥶','Il Gelo delle Call delle 18'],['🥂','Il Brindisi di Fine Anno del Partner']];
 const EMO=AV.map(a=>a[0]);
 const OKPH=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 const A=(p,sz)=>{if(p&&p.photo&&p.photo.length<40000&&OKPH.test(p.photo))return '<img class="ph" alt="" src="'+p.photo+'"'+(sz?' style="width:'+sz+'px;height:'+sz+'px"':'')+'>';return E(p&&p.emoji)};
@@ -338,7 +359,8 @@ function local(){
  const fake=e=>{const c=document.createElement('canvas');c.width=200;c.height=150;const x=c.getContext('2d');x.fillStyle='hsl('+Math.floor(Math.random()*360)+',60%,45%)';x.fillRect(0,0,200,150);x.font='80px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,100,80);return c.toDataURL('image/jpeg',0.6)};
  const get=k=>k==='s'?st:k==='l'?Object.values(pw):k==='h'?Object.values(sh):Object.values(k==='p'?pl:vo);
  const fire=k=>setTimeout(()=>L[k].forEach(f=>f(get(k))),0);
- const BOTS=[['b1','Giulia','🧙'],['b2','Marco','🥷'],['b3','Sara','🧞'],['b4','Luca','🤖'],['b5','Elena','🕵️']];
+ const BOTS=[['b1','Giulia','🎅'],['b2','Marco','🧝'],['b3','Sara','🎁'],['b4','Luca','⛄'],['b5','Elena','🦌']];
+ const BTXT=['Certo, ci sono. Anzi no.','Ricevuto, ti aggiorno (mai).','Ne parliamo a gennaio.','Ottima domanda, la giro al partner.','Si può fare, ma serve un workshop.','Bellissimo. Cosa vuol dire?'];
  const BCONF={b1:'Ho una cartella chiamata «da fare mai»',b2:'Dico «ricevuto» senza aver aperto l\'allegato',b3:'Rispondo alle mail dal bagno',b4:'Ho 47 schede aperte e nessuna serve',b5:'Fingo di avere la connessione lenta in call'};
  function bots(o){
   if(o.phase==='lobby'){BOTS.forEach(b=>{pl[b[0]]={id:b[0],name:b[1],emoji:b[2],role:(AV.find(a=>a[0]===b[2])||[])[1],conf:BCONF[b[0]],gameId:o.gameId}});fire('p')}
@@ -346,9 +368,10 @@ function local(){
    const q=getQ(o.order[o.round],Object.values(pl));
    BOTS.forEach(b=>setTimeout(()=>{
     if(q.type==='c'&&q.author===b[0])return;
+    if(q.type==='wr'){sh[o.gameId+'_'+q.key+'_'+b[0]]={gameId:o.gameId,key:q.key,uid:b[0],txt:BTXT[Math.floor(Math.random()*BTXT.length)]};fire('h');return}
     if(q.type==='sh'){sh[o.gameId+'_'+q.key+'_'+b[0]]={gameId:o.gameId,key:q.key,uid:b[0],img:fake(b[2])};fire('h');return}
     let c;
-    if(q.type!=='p'){const c0=q.type==='sv'?Object.values(sh).filter(x=>x.gameId===o.gameId&&x.key===q.key&&x.uid!==b[0]&&x.img).map(x=>({id:x.uid})):Object.values(pl).filter(p=>p.gameId===o.gameId&&p.id!==b[0]);if(!c0.length)return;c=c0[Math.floor(Math.random()**2*c0.length)].id}
+    if(q.type!=='p'){const c0=(q.type==='sv'||q.type==='wv')?Object.values(sh).filter(x=>x.gameId===o.gameId&&x.key===q.key&&x.uid!==b[0]&&(x.img||x.txt)).map(x=>({id:x.uid})):Object.values(pl).filter(p=>p.gameId===o.gameId&&p.id!==b[0]);if(!c0.length)return;c=c0[Math.floor(Math.random()**2*c0.length)].id}
     else c=String(Math.floor(Math.random()**1.5*q.o.length));
     vo[o.gameId+'_'+o.round+'_'+b[0]]={gameId:o.gameId,round:o.round,uid:b[0],choice:c,t:1500+Math.random()*6000};fire('v');
     if(Math.random()<.22){const used=botUsed[b[0]]||(botUsed[b[0]]=new Set()),ks=['x2','stab','spy'].filter(k=>!used.has(k));if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)];used.add(k);const tg=Object.values(pl).filter(p=>p.gameId===o.gameId&&p.id!==b[0]);pw[o.gameId+'_'+o.round+'_'+b[0]]={gameId:o.gameId,round:o.round,uid:b[0],card:k,target:k==='stab'&&tg.length?tg[Math.floor(Math.random()*tg.length)].id:''};fire('l')}}
@@ -447,7 +470,7 @@ function qrSvg(text){
 
 /* ---------- EFFETTI ---------- */
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const TYPES={v:['A pelle','t-v'],p:['Il gruppo','t-p'],c:['Confessione','t-c'],sh:['Sfida selfie','t-s'],sv:['Vota la posa','t-s']};
+const TYPES={v:['A pelle','t-v'],p:['Il gruppo','t-p'],c:['Confessione','t-c'],sh:['Sfida selfie','t-s'],sv:['Vota la posa','t-s'],wr:['Scrivi la frase','t-w'],wv:['Vota la frase','t-w']};
 const TH=[['#cdf564','#ff5fa2','#121212'],['#ff5fa2','#ffd400','#121212'],['#3d5afe','#cdf564','#ffffff'],['#ff6b3d','#3d5afe','#121212'],['#121212','#cdf564','#ffffff'],['#ffd400','#3d5afe','#121212'],['#e8115b','#ffd400','#ffffff'],['#9fb0ff','#ff6b3d','#121212'],['#cdf564','#3d5afe','#121212'],['#ff5fa2','#121212','#121212']];
 /* ---------- SUONI (sintetizzati, nessun file) ---------- */
 const SNDK=()=>SCREEN?'apw_snd_scr':'apw_snd';
@@ -496,16 +519,18 @@ function tick(){
  if(!S||!isHost()||S.phase!=='question')return;
  const k=S.gameId+':'+S.round;if(revealLock===k)return;
  const qq=getQ(S.order[S.round]);
- if(qq&&qq.type==='sh'){const n=new Set(RS.filter(x=>x.gameId===S.gameId&&x.key===qq.key).map(x=>x.uid)).size;if(n>=P.length||Date.now()-qStart>45000+1500){revealLock=k;setTimeout(()=>store.setState({...S,round:S.round+1}),n>=P.length?700:0)}return}
- if(qq&&qq.type==='sv'&&shotsOf(qq.key).length<2){revealLock=k;store.setState({...S,round:S.round+1});return}
+ if(qq&&SHT(qq.type)){const n=new Set(RS.filter(x=>x.gameId===S.gameId&&x.key===qq.key).map(x=>x.uid)).size;if(n>=P.length||Date.now()-qStart>qt()+1500){revealLock=k;setTimeout(()=>store.setState({...S,round:S.round+1}),n>=P.length?700:0)}return}
+ if(qq&&GAL(qq.type)&&shotsOf(qq.key).length<2){revealLock=k;store.setState({...S,round:S.round+1});return}
  const n=new Set(V.filter(v=>v.round===S.round).map(v=>v.uid)).size;
  const q0=getQ(S.order[S.round]),need=P.length-(q0&&q0.type==='c'&&pById(q0.author)?1:0);
  const all=need>0&&n>=need;
  if(all||Date.now()-qStart>qt()+1500){revealLock=k;setTimeout(()=>store.setState({...S,phase:'reveal'}),all?3500:0)}
 }
-const qt=()=>{const q=S&&S.order&&getQ(S.order[S.round]);return q&&q.type==='sh'?45000:QTIME};
+const qt=()=>{const q=S&&S.order&&getQ(S.order[S.round]);return q&&q.type==='sh'?45000:q&&q.type==='wr'?60000:QTIME};
 function bar(){const b=document.getElementById('tbar');if(!b)return;const left=Math.max(0,qt()-(Date.now()-qStart));b.style.width=100*left/qt()+'%';const t=document.getElementById('tsec');if(t)t.textContent=Math.ceil(left/1000)+'s';const sc=Math.ceil(left/1000);if(left>0&&left<5500&&sc!==lastTick){lastTick=sc;sfx('tick')}const r=b.closest('.trow');if(r)r.classList.toggle('hurry',left>0&&left<6000)}
-const OKS=x=>x&&x.img&&x.img.length<90000&&OKPH.test(x.img);
+const OKT=x=>!!(x&&typeof x.txt==='string'&&x.txt.trim()&&x.txt.length<=200);
+const OKS=x=>x&&((x.img&&x.img.length<90000&&OKPH.test(x.img))||OKT(x));
+const SHT=t=>t==='sh'||t==='wr',GAL=t=>t==='sv'||t==='wv';
 const shotsOf=key=>RS.filter(x=>x.gameId===S.gameId&&x.key===key&&OKS(x));
 const shotOf=(key,uid)=>shotsOf(key).find(x=>x.uid===uid);
 
@@ -525,7 +550,7 @@ function roundData(r){
  const win=ok?Object.keys(counts).filter(k=>counts[k]===top):[];
  const secK=ok&&sec>0?Object.keys(counts).filter(k=>counts[k]===sec):[];
  const pts={};vs.forEach((c,u)=>{pts[u]=win.includes(c)?PT_MAJ:secK.includes(c)?PT_SEC:0});
- const bonus={};if(q.type==='v'||q.type==='sv')win.forEach(w=>bonus[w]=PT_TITLE);
+ const bonus={};if(q.type==='v'||q.type==='sv'||q.type==='wv')win.forEach(w=>bonus[w]=PT_TITLE);
  return{q,vs,counts,top,win,secK,pts,bonus,ok};
 }
 function computeAll(last){
@@ -551,7 +576,7 @@ const best=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];
 
 /* ---------- AZIONI ---------- */
 function newGame(){const gid=newId();joinedFor='';store.setState({gameId:gid,hostId:myId(),phase:'lobby',round:0,order:[],total:PATTERN.length})}
-function startGame(){const ord=buildOrder(S.gameId),cs=shuffle(P.filter(p=>p.conf).map(p=>p.id),rng(S.gameId+'c')).slice(0,3);[2,5,8].slice(0,cs.length).forEach((pos,i)=>ord.splice(pos+i,0,'c:'+cs[i]));const pi=shuffle(SHOTP.map((_,i)=>i),rng(S.gameId+'s'))[0];ord.splice(4,0,'shoot:'+pi,'shotvote:'+pi);store.setState({...S,phase:'question',round:0,order:ord,total:ord.length})}
+function startGame(){const ord=buildOrder(S.gameId),cs=shuffle(P.filter(p=>p.conf).map(p=>p.id),rng(S.gameId+'c')).slice(0,3);[2,5,8].slice(0,cs.length).forEach((pos,i)=>ord.splice(pos+i,0,'c:'+cs[i]));const rs=rng(S.gameId+'s'),pa=shuffle([0,1,2,3],rs)[0],pb=shuffle(SHOTP.map((_,i)=>i).filter(i=>i>3),rs)[0],wi=shuffle(WRITEP.map((_,i)=>i),rs)[0];ord.splice(4,0,'shoot:'+pa,'shotvote:'+pa);ord.splice(Math.min(9,ord.length),0,'write:'+wi,'writevote:'+wi);ord.splice(Math.max(0,ord.length-1),0,'shoot:'+pb,'shotvote:'+pb);store.setState({...S,phase:'question',round:0,order:ord,total:ord.length})}
 function nextRound(){S.round+1>=S.total?store.setState({...S,phase:'final'}):store.setState({...S,phase:'question',round:S.round+1})}
 function choose(c){buzz();sfx('tap');
  const t=Date.now()-qStart;localVotes[S.gameId+':'+S.round]=String(c);
@@ -604,7 +629,7 @@ function viewLobby(){
  view('lobby|'+S.gameId+'|'+host+'|'+P.map(p=>p.id+p.name+p.emoji+(p.conf?'*':'')+(p.photo?p.photo.length:'')).join(),`<div class="screen"><div class="logo">Mamma Officina · Aperitivo Wrapped</div><h1>Mamma Officina: la sala è aperta</h1>
  <div class="cnt"><b>${P.length}</b><span>${P.length===1?'giocatore':'giocatori'} in sala<br><small>Servono almeno 2 persone</small></span></div>
  <div class="chips">${P.map(p=>`<span class="chip ${p.id===me.id?'me':''}">${A(p)} ${E(p.name)}<small>${E(roleOf(p))}</small></span>`).join('')}</div>
- <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e una sfida selfie con la fotocamera. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo.<br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
+ <div class="rule"><b>Come si vince</b><br>Una decina di domande su di voi: manager, partner e affini, più qualche confessione da indovinare e due sfide selfie e una frase da scrivere. Ognuno ha 3 carte sabotaggio da giocare una volta sola. Prendi punti quando rispondi come la maggioranza. Vince chi ha il polso del gruppo.<br>Non vi conoscete tutti? Perfetto: si vota a prima impressione. Si scherza, nessuna offesa.</div>
  <div class="rule"><b>Confessione anonima (facoltativa, consigliata)</b><br>Scrivi un tuo vizio da ufficio. Gli altri dovranno indovinare chi sei. Nessun obbligo, ma è il momento migliore per rompere il ghiaccio. Pronte: <b>${P.filter(p=>p.conf).length}</b></div>
  <input type="text" id="cf" maxlength="80" placeholder="Es. Dico «ricevuto» senza aver letto" value="${E(me.conf||'')}" autocomplete="off">
  <button class="btn alt" id="cs">${me.conf?'✓ Salvata. Aggiorna':'Salva la confessione'}</button>
@@ -618,7 +643,9 @@ function viewLobby(){
  });
 }
 function myChoice(r){return votesOf(r).get(me.id)}
-function svGallery(d){const l=shotsOf(d.q.key).slice().sort((a,b)=>(d.counts[b.uid]||0)-(d.counts[a.uid]||0));if(!l.length)return'';const w=l[0],p=pById(w.uid);
+function wvGallery(d){const l=shotsOf(d.q.key).slice().sort((a,b)=>(d.counts[b.uid]||0)-(d.counts[a.uid]||0));if(!l.length)return'';const w=l[0],p=pById(w.uid);
+ return '<div class="res hl" style="text-align:center">'+(d.ok?'«'+E(w.txt)+'»<br>🏆 <b>'+(p?A(p)+' '+E(p.name):'')+'</b><br><span class="mut">«'+E(d.q.t)+'»</span>':'<span class="mut">Nessuna frase ha convinto la maggioranza.</span>')+'</div><div class="wlist">'+l.map(x=>{const q=pById(x.uid);return '<div><span>«'+E(x.txt)+'»</span><small>'+(q?E(q.name):'?')+' · '+(d.counts[x.uid]||0)+'</small></div>'}).join('')+'</div>'}
+function svGallery(d){if(d.q.type==='wv')return wvGallery(d);const l=shotsOf(d.q.key).slice().sort((a,b)=>(d.counts[b.uid]||0)-(d.counts[a.uid]||0));if(!l.length)return'';const w=l[0],p=pById(w.uid);
  return '<div class="res hl" style="text-align:center">'+(d.ok?'<img class="shot" src="'+w.img+'" alt=""><br>🏆 <b>'+(p?A(p)+' '+E(p.name):'')+'</b><br><span class="mut">«'+E(d.q.t)+'»</span>':'<span class="mut">Nessuna posa ha convinto la maggioranza.</span>')+'</div><div class="gal">'+l.map(x=>{const q=pById(x.uid);return '<div><img class="shot" src="'+x.img+'" alt=""><small>'+(q?E(q.name):'?')+' · '+(d.counts[x.uid]||0)+'</small></div>'}).join('')+'</div>'}
 const CARDS={x2:{ic:'✖2',n:'Doppia Posta',d:'I punti che prendi in questo turno valgono il doppio.'},stab:{ic:'🗡️',n:'Pugnalata',d:'Scegli un collega: gli togli 60 punti. Si vedrà solo alla fine del turno.'},spy:{ic:'👀',n:'Spione',d:'Vedi in diretta i voti già dati dagli altri (senza nomi) prima di rispondere.'}};
 function playsOf(r){const m=new Map();RPL.filter(x=>x.gameId===S.gameId&&x.round===r&&CARDS[x.card]).forEach(x=>m.set(x.uid,x));const lp=me&&localPlays[S.gameId+':'+r];if(lp&&!m.has(me.id))m.set(me.id,lp);return m}
@@ -655,22 +682,24 @@ function scrLobby(){
   bindC('sOpen',newGame);bindC('sStart',startGame);bindC('sTake',takeCmd);bindC('sFs',goFull);bindC('sReset',e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Sicuro? Tocca di nuovo per cancellare tutto';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='↺ Ricomincia da zero';b.classList.remove('warn')}},4000);return}if(store.reset)store.reset();curKey='';newGame()});bindC('sExit',()=>{location.href=location.pathname});
  });
 }
-function forceNext(){const q=getQ(S.order[S.round]);revealLock=S.gameId+':'+S.round;if(q.type==='sh')store.setState({...S,round:S.round+1});else store.setState({...S,phase:'reveal'})}
+function forceNext(){const q=getQ(S.order[S.round]);revealLock=S.gameId+':'+S.round;if(SHT(q.type))store.setState({...S,round:S.round+1});else store.setState({...S,phase:'reveal'})}
 function scrQuestion(q){
  const t=TYPES[q.type]||TYPES.v,host=isHost();
- const ans=q.type==='sh'?new Set(RS.filter(x=>x.gameId===S.gameId&&x.key===q.key).map(x=>x.uid)):new Set(votesOf(S.round).keys());
+ const ans=SHT(q.type)?new Set(RS.filter(x=>x.gameId===S.gameId&&x.key===q.key).map(x=>x.uid)):new Set(votesOf(S.round).keys());
  const need=P.length-(q.type==='c'&&pById(q.author)?1:0);
  let body='';
  if(q.type==='c')body=`<div class="sconf">«${E(q.text)}»</div>`;
  else if(q.type==='p')body=`<div class="sopts">${q.o.map(o=>`<div>${E(o)}</div>`).join('')}</div>`;
  else if(q.type==='sv'){const l=shotsOf(q.key);body=l.length?`<div class="sshots">${l.map(x=>`<img src="${x.img}" alt="">`).join('')}</div>`:''}
+ else if(q.type==='wv'){const l=shotsOf(q.key);body=l.length?`<div class="swlist">${l.map(x=>`<div>«${E(x.txt)}»</div>`).join('')}</div>`:''}
+ else if(q.type==='wr')body=`<div class="sconf">Tutti a scrivere! ✍️</div>`;
  else if(q.type==='sh')body=`<div class="sconf">Tutti in posa! 🤳</div>`;
  const avs=q.type==='c'?'':`<div class="avs">${P.map(p=>`<span class="av ${ans.has(p.id)?'on':''}">${A(p)} ${E(p.name)}</span>`).join('')}</div>`;
  view(`S-q|${S.gameId}|${S.round}|${ans.size}|${P.length}|${RS.length}|${host}`,`<div class="scr fld ${t[1]} sq">
- <div class="top"><span class="pill">Domanda ${S.round+1} di ${S.total} · ${t[0]}</span><span class="pill">${q.type==='sh'?'Selfie':'Risposte'}: ${ans.size} su ${need}</span></div>
+ <div class="top"><span class="pill">Domanda ${S.round+1} di ${S.total} · ${t[0]}</span><span class="pill">${q.type==='sh'?'Selfie':q.type==='wr'?'Frasi':'Risposte'}: ${ans.size} su ${need}</span></div>
  <div class="trow"><div class="timer"><b id="tbar"></b></div><span id="tsec"></span></div>
  <div class="sqq">${E(q.q)}</div>${body}${avs}
- ${host?`<div class="ctl"><button class="btn" id="sNow">${q.type==='sh'?'Chiudi la sfida →':'Mostra i risultati →'}</button><small>oppure premi spazio</small></div>`:''}</div>`,()=>{bar();bindC('sNow',forceNext)});
+ ${host?`<div class="ctl"><button class="btn" id="sNow">${SHT(q.type)?'Chiudi la sfida →':'Mostra i risultati →'}</button><small>oppure premi spazio</small></div>`:''}</div>`,()=>{bar();bindC('sNow',forceNext)});
 }
 function scrReveal(){
  const d=roundData(S.round),all=computeAll(S.round),prev=S.round>0?computeAll(S.round-1):{tot:{},st:{}},t=TYPES[d.q.type]||TYPES.v,host=isHost();
@@ -680,9 +709,9 @@ function scrReveal(){
  let ban='';
  if(d.q.type==='v'&&d.ok)ban=`<div class="res hl sban">Il gruppo ha deciso: <b>${d.win.map(w=>optLabel(d.q,w)).join(' e ')}</b><br><span class="mut">«${E(d.q.t)}»</span></div>`;
  else if(d.q.type==='c')ban=`<div class="res hl sban">«${E(d.q.text)}»<br><b>Era di ${optLabel(d.q,d.q.author)}</b></div>`;
- else if(d.q.type==='sv')ban=svGallery(d);
+ else if(GAL(d.q.type))ban=svGallery(d);
  else if(!d.ok)ban=`<div class="res sban">Nessuna maggioranza: un gruppo di individualisti.</div>`;
- const bars=d.q.type==='sv'?'':`<div class="bars">${keys.map((k,ix)=>`<div class="bar ${d.win.includes(k)?'win':''}" style="--d:${ix}"><i data-w="${100*(d.counts[k]||0)/mx}"></i><span>${optLabel(d.q,k)}</span><span>${d.counts[k]||0}</span></div>`).join('')}</div>`;
+ const bars=GAL(d.q.type)?'':`<div class="bars">${keys.map((k,ix)=>`<div class="bar ${d.win.includes(k)?'win':''}" style="--d:${ix}"><i data-w="${100*(d.counts[k]||0)/mx}"></i><span>${optLabel(d.q,k)}</span><span>${d.counts[k]||0}</span></div>`).join('')}</div>`;
  view(`S-r|${S.gameId}|${S.round}|${d.vs.size}|${playsOf(S.round).size}|${RS.length}|${host}`,`<div class="scr ${t[1]} srv">
  <div class="sq"><span class="pill" style="align-self:flex-start">Risultato ${S.round+1} di ${S.total} · ${t[0]}</span><div class="q">${E(d.q.q)}</div>${ban}${bars}</div>
  <div class="sq"><h2>Classifica</h2><div class="lb">${full.slice(0,8).map((p,i)=>{const dl=(all.tot[p.id]||0)-(prev.tot[p.id]||0),pi=prk.indexOf(p.id),mv=pi<0||pi===i?'':pi>i?'<small class="up">▲'+(pi-i)+'</small>':'<small class="dn">▼'+(i-pi)+'</small>';return`<div><span class="n">${i+1}${mv}</span>${A(p)} ${E(p.name)}<span class="dl ${dl<0?'neg':''}">${dl?(dl>0?'+':'')+dl:''}</span><span class="sc">${all.tot[p.id]||0}</span></div>`}).join('')}</div>${cardsBanner()}
@@ -731,18 +760,36 @@ function viewShoot(q){
   bar();
  });
 }
+function textOpts(q,my){const l=shotsOf(q.key).filter(x=>x.uid!==me.id);if(!l.length)return'<p class="done" style="grid-column:1/-1">Nessuna risposta da votare.</p>';return l.map(x=>'<button class="opt row '+(my===x.uid?'sel':'')+'" data-c="'+E(x.uid)+'">«'+E(x.txt)+'»</button>').join('')}
+function viewWrite(q){
+ const key=q.key,lk=S.gameId+':'+key,mine=RS.find(x=>x.gameId===S.gameId&&x.key===key&&x.uid===me.id);
+ const my=localShots[lk]!==undefined?localShots[lk]:(mine?mine.txt:undefined);
+ const doneN=new Set(RS.filter(x=>x.gameId===S.gameId&&x.key===key).map(x=>x.uid)).size;
+ view('wr|'+S.gameId+'|'+S.round+'|'+(my===undefined?'n':my?'y':'s'),'<div class="screen fld t-w"><div class="top"><span class="pill">Scrivi la frase '+(S.round+1)+' / '+S.total+'</span><span class="pill">'+A(me)+' '+E(me.name)+'</span></div><div class="trow"><div class="timer"><b id="tbar"></b></div><span id="tsec"></span></div><div class="q">'+E(q.q)+'</div><div class="rule">Una frase corta e cattiva (ma elegante). Poi tutti votano in anonimo la più divertente. <b>La frase vincente porta punti e il titolo «La Penna Più Velenosa».</b></div>'+
+ '<textarea id="wt" maxlength="100" rows="3" placeholder="Scrivi qui…" autocomplete="off">'+E(my||'')+'</textarea>'+
+ '<button class="btn" id="wb">'+(my?'✍️ Aggiorna la frase':'✍️ Invia la frase')+'</button>'+(my===undefined?'<button class="link" id="wk">Salto questo round</button>':my===''?'<p class="done">Hai saltato il round.</p>':'<p class="done">Frase inviata ✓</p>')+
+ '<p class="done" id="wdone"></p></div>',()=>{
+  const t=document.getElementById('wt');
+  const save=txt=>{localShots[lk]=txt;store.setShot(S.gameId+'_'+key+'_'+me.id,{gameId:S.gameId,key,uid:me.id,txt});curKey='';render()};
+  document.getElementById('wb').onclick=()=>{const v=t.value.trim().slice(0,100);if(v)save(v)};
+  const sk=document.getElementById('wk');if(sk)sk.onclick=()=>save('');
+  bar();
+ });
+ const wd=document.getElementById('wdone');if(wd)wd.textContent='Hanno scritto '+doneN+' su '+P.length;
+}
 function optLabel(q,c){if(q.type!=='p'){const p=pById(c);return p?`${A(p)} ${E(p.name)}`:'(uscito)'}return E(q.o[+c])}
 function viewQuestion(){
  const q=getQ(S.order[S.round]),my=myChoice(S.round),vs=votesOf(S.round);
  if(q.type==='sh')return viewShoot(q);
+ if(q.type==='wr')return viewWrite(q);
  const isC=q.type==='c',amA=isC&&q.author===me.id,need=P.length-(isC&&pById(q.author)?1:0);
  view(`q|${S.gameId}|${S.round}|${my||''}|${vs.size}|${P.length}|${RS.length}|${playsOf(S.round).size}|${cardUI||''}|${[...usedCards(me.id)].join('')}`,`<div class="screen fld ${(TYPES[q.type]||TYPES.v)[1]}">
  <div class="top"><span class="pill">Domanda ${S.round+1} / ${S.total}</span><span class="pill">${A(me)} ${E(me.name)}</span></div>
  <div class="trow"><div class="timer"><b id="tbar"></b></div><span id="tsec"></span></div>
  <div class="q">${E(q.q)}</div>
  ${isC?`<div class="res hl" style="font-size:19px">«${E(q.text)}»</div>`:''}
- <div class="rule">${isC?(amA?'È la tua confessione 😈 Resta serio. <b>Se pochi ti scoprono, prendi punti.</b>':'Una confessione anonima. <b>Indovina chi l\'ha scritta: punti solo se ci azzecchi.</b>'):q.type==='sv'?'Vota la posa più divertente. <b>Punti se la pensano come te.</b>':q.type==='v'?'Non vi conoscete? Meglio: vota a prima impressione (nome, faccia, ruolo). <b>Punti se la pensano come te.</b>':'Scegli una risposta. <b>Punti se scelgono come te.</b>'}</div>
- <div class="opts ${q.type!=='p'?'two':''}">${amA?'<p class="done" style="grid-column:1/-1;font-size:18px">Stai a guardare gli altri che sudano 😏</p>':q.type==='sv'?shotOpts(q,my):q.type!=='p'
+ <div class="rule">${isC?(amA?'È la tua confessione 😈 Resta serio. <b>Se pochi ti scoprono, prendi punti.</b>':'Una confessione anonima. <b>Indovina chi l\'ha scritta: punti solo se ci azzecchi.</b>'):q.type==='wv'?'Vota la risposta più divertente (sono anonime). <b>Punti se la pensano come te.</b>':q.type==='sv'?'Vota la posa più divertente. <b>Punti se la pensano come te.</b>':q.type==='v'?'Non vi conoscete? Meglio: vota a prima impressione (nome, faccia, ruolo). <b>Punti se la pensano come te.</b>':'Scegli una risposta. <b>Punti se scelgono come te.</b>'}</div>
+ <div class="opts ${q.type!=='p'&&q.type!=='wv'?'two':''}">${amA?'<p class="done" style="grid-column:1/-1;font-size:18px">Stai a guardare gli altri che sudano 😏</p>':q.type==='wv'?textOpts(q,my):q.type==='sv'?shotOpts(q,my):q.type!=='p'
    ?P.filter(p=>p.id!==me.id).map(p=>`<button class="opt ${my===p.id?'sel':''}" data-c="${E(p.id)}"><span class="em">${A(p,64)}</span>${E(p.name)}<small>${E(roleOf(p))}</small></button>`).join('')
    :q.o.map((o,i)=>`<button class="opt row ${my===String(i)?'sel':''}" data-c="${i}">${E(o)}</button>`).join('')}</div>
  ${spyPanel(q,vs)}
@@ -779,7 +826,7 @@ function viewReveal(){
  view(`r|${S.gameId}|${S.round}|${d.vs.size}|${P.length}|${isHost()}|${playsOf(S.round).size}|${RS.length}`,`<div class="screen ${(TYPES[d.q.type]||TYPES.v)[1]}">
  <div class="top"><span class="pill">Risultato ${S.round+1} / ${S.total}</span><span class="pill">${all.tot[me.id]||0} pt</span></div>
  <div class="q" style="font-size:18px">${E(d.q.q)}</div>
- ${d.q.type==='sv'?svGallery(d):''}
+ ${GAL(d.q.type)?svGallery(d):''}
  ${d.q.type==='c'?`<div class="res hl" style="">«${E(d.q.text)}»<br><b>Era di ${optLabel(d.q,d.q.author)}</b></div>`:''}
  ${d.ok&&d.q.type==='v'?`<div class="res hl" style="">Il gruppo ha deciso: <b>${d.win.map(w=>optLabel(d.q,w)).join(' e ')}</b><br><span class="mut">«${E(d.q.t)}»</span></div>`:''}
  <div class="bars">${keys.map((k,ix)=>`<div class="bar ${d.win.includes(k)?'win':''}" style="--d:${ix}"><i data-w="${100*(d.counts[k]||0)/mx}"></i><span>${optLabel(d.q,k)}</span><span>${d.counts[k]||0}</span></div>`).join('')}</div>
