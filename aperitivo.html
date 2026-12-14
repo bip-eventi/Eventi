@@ -491,16 +491,16 @@ async function mkCrypto(code){
   async dec(b){try{const u=new Uint8Array(b);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12));return JSON.parse(td.decode(pt))}catch(e){return null}}};
 }
 function mqConnect(onMsg,onUp,subs){
- let bi=0,cl=null,fails=0;
- function go(){
-  cl=mqtt.connect(BROKERS[bi],{clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:30,clientId:'mo_'+Math.random().toString(16).slice(2,12)});
-  cl.on('connect',()=>{fails=0;cl.subscribe(subs(),{qos:1});onUp(true)});
-  cl.on('message',(t,m)=>onMsg(t,m));
-  const bad=()=>{onUp(false);if(++fails>=3){fails=0;bi=(bi+1)%BROKERS.length;try{cl.end(true)}catch(e){}setTimeout(go,500)}};
-  cl.on('offline',bad);cl.on('error',bad);
- }
- go();
- return{pub:(t,b)=>{if(cl&&cl.connected){cl.publish(t,b,{qos:1});return true}return false},ok:()=>!!(cl&&cl.connected),kick:()=>{try{if(cl&&!cl.connected)cl.reconnect()}catch(e){}}};
+ const seen=new Set(),order=[];let cls=[];
+ const anyUp=()=>cls.some(c=>c.up&&c.cl.connected);
+ cls=BROKERS.map(u=>{const c={up:false,cl:null};
+  c.cl=mqtt.connect(u,{clean:true,connectTimeout:8000,reconnectPeriod:1500,keepalive:15,clientId:'mo_'+Math.random().toString(16).slice(2,12)});
+  c.cl.on('connect',()=>{c.up=true;c.cl.subscribe(subs(),{qos:1});onUp(true)});
+  const dn=()=>{c.up=false;if(!anyUp())onUp(false)};
+  c.cl.on('close',dn);c.cl.on('offline',dn);c.cl.on('error',()=>{});
+  c.cl.on('message',(t,m)=>{const k=Array.prototype.slice.call(m,0,12).join(',');if(seen.has(k))return;seen.add(k);order.push(k);if(order.length>500)seen.delete(order.shift());onMsg(t,m)});
+  return c});
+ return{pub:(t,b)=>{let ok=false;cls.forEach(c=>{if(c.up&&c.cl.connected){try{c.cl.publish(t,b,{qos:1});ok=true}catch(e){}}});return ok},ok:anyUp,kick:()=>{cls.forEach(c=>{if(!c.cl.connected){try{c.cl.reconnect()}catch(e){}}})}};
 }
 function storeApi(D,L,put){
  const get=k=>k==='s'?D.s:Object.values(D[k]);
@@ -528,21 +528,26 @@ function p2pHost(){
    A.fire(x.k);put(x.k,x.id,x.o)},
    up=>{netBadge(up?'':'Ricollego la sala…');if(up)flush()},()=>[C.topic+'up']);
  }).catch(()=>netBadge('Questo browser non supporta la sala'));
+ setInterval(()=>{if(C&&M&&M.ok())send(C.topic+'down',{t:'beat',s:D.s,np:Object.keys(D.p).length,nv:Object.keys(D.v).length,nl:Object.keys(D.l).length})},4000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M){M.kick();flush()}});
+ window.addEventListener('online',()=>{if(M){M.kick();flush()}});
  return Object.assign(A.api,{host:true,code,reset(){D.s=null;D.p={};D.v={};D.h={};D.l={};KS.forEach(k=>A.fire(k));send(C?C.topic+'down':'down',{t:'all',reset:1,d:D});try{localStorage.removeItem('apw_host2')}catch(e){}}});
 }
 function p2pClient(code){
  const L={s:[],p:[],v:[],h:[],l:[]},D=mkMaps(),cid=Math.random().toString(36).slice(2,12);
- let C=null,M=null,got=false;const out=[];
+ let C=null,M=null,got=false,lastRx=Date.now();const out=[];
  const send=async o=>{if(!C||!M)return out.push(o);const b=await C.enc(o);if(!M.pub(C.topic+'up',b))out.push(o)};
  const A=storeApi(D,L,(k,id,o)=>send({t:'set',k,id,o}));
  const hello=()=>send({t:'hello',cid});
  netBadge('Mi collego al PC…');
  mkCrypto(code).then(c=>{C=c;
   M=mqConnect(async(t,m)=>{const x=await C.dec(m);if(!x)return;
-   if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'&&!x.reset?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k));if(x.reset&&window.__apwForget)window.__apwForget(false)}
+   lastRx=Date.now();if(x.t==='all'&&x.d){got=true;netBadge('');KS.forEach(k=>{if(k==='s')D.s=x.d.s||null;else D[k]=Object.assign(k==='h'&&!x.reset?D.h:{},x.d[k]||{})});KS.forEach(k=>A.fire(k));if(x.reset&&window.__apwForget)window.__apwForget(false)}
+   else if(x.t==='beat'){lastRx=Date.now();got=true;if(NET)netBadge('');if(JSON.stringify(D.s)!==JSON.stringify(x.s)){D.s=x.s;A.fire('s')}if(Object.keys(D.p).length<x.np||Object.keys(D.v).length<x.nv||Object.keys(D.l).length<x.nl)hello()}
    else if(x.t==='put'&&KS.includes(x.k)){if(x.k==='s')D.s=x.o;else D[x.k][x.id]=x.o;A.fire(x.k)}},
    up=>{if(up){netBadge(got?'':'Mi collego al PC…');const q=out.splice(0);q.forEach(o=>send(o));hello()}else netBadge('Ricollego al PC…')},
    ()=>[C.topic+'down',C.topic+'c/'+cid]);
+  setInterval(()=>{if(got&&Date.now()-lastRx>14000){M.kick();hello();netBadge('Ricollego al PC…')}},4000);
   setInterval(()=>{if(!got&&M.ok()){netBadge('Non trovo la sala: il PC è acceso?');hello()}},6000);
  }).catch(()=>netBadge('Questo browser non supporta il gioco'));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M){M.kick();if(M.ok())hello()}});
